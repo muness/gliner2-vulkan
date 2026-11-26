@@ -1,12 +1,13 @@
-"""Export the GLiNER2 Base encoder weights used by the Vulkan kernels."""
+"""Export the GLiNER2 encoder weights used by the Vulkan kernels."""
 
 import argparse
 import json
 from pathlib import Path
 
 import torch
-from export_encoder import Encoder
 from gliner2 import AutoExtractor
+
+from export_encoder import Encoder
 
 
 @torch.inference_mode()
@@ -16,11 +17,14 @@ def export(checkpoint, destination):
     ).eval()
     model = Encoder(source.encoder).half().eval()
     config = source.encoder.config
+    dimensions = (
+        len(model.layers),
+        config.hidden_size,
+        config.intermediate_size,
+        model.heads,
+    )
     if (
-        len(model.layers) != 12
-        or config.hidden_size != 768
-        or config.intermediate_size != 3072
-        or model.heads != 12
+        dimensions not in {(12, 768, 3072, 12), (24, 1024, 4096, 16)}
         or model.center != 256
         or model.buckets.shape != (512, 512)
         or config.hidden_act != "gelu"
@@ -28,7 +32,9 @@ def export(checkpoint, destination):
         or model.embeddings.position_biased_input
         or model.embeddings.token_type_embeddings is not None
     ):
-        raise ValueError("The Vulkan encoder requires the GLiNER2 Base v1 architecture")
+        raise ValueError(
+            "The Vulkan encoder supports the GLiNER2 Base v1 and Large v1 architectures"
+        )
     destination.mkdir(parents=True, exist_ok=True)
     manifest = {}
     with (destination / "encoder-v1.bin").open("wb") as output:
@@ -58,6 +64,8 @@ def export(checkpoint, destination):
                 write(f"{index}/{name}_bias", norm.bias)
             write(f"{index}/rq", layer.relative_queries.transpose(1, 2))
             write(f"{index}/rk", layer.relative_keys.transpose(1, 2))
+    if config.hidden_size != 768:
+        manifest = {"dimensions": dimensions, "weights": manifest}
     (destination / "encoder-v1.json").write_text(json.dumps(manifest) + "\n")
 
 

@@ -1,4 +1,4 @@
-"""GLiNER2 Base entity extraction on the M2 Max Vulkan GPU."""
+"""GLiNER2 entity extraction on the M2 Max Vulkan GPU."""
 
 import json
 import subprocess

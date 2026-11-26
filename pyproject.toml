@@ -1,7 +1,7 @@
 [project]
 name = "gliner2-vulkan"
-version = "0.1.0"
-description = "GLiNER2 Base v1 entity extraction on Apple M2 Max with Linux Vulkan"
+version = "0.2.0"
+description = "GLiNER2 Base and Large entity extraction on Apple M2 Max with Linux Vulkan"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "gliner2==2.2.0", "torch==2.15.0+cpu", "transformers==4.57.6",

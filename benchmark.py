@@ -8,8 +8,9 @@ from pathlib import Path
 from time import perf_counter
 
 import torch
-from engine import open_engine
 from gliner2 import AutoExtractor
+
+from engine import open_engine
 
 
 def fixture(path):
@@ -28,7 +29,11 @@ def entities(rows, with_spans=False):
         return (value["start"], value["end"], value["text"]) if with_spans else value
 
     return [
-        {label: sorted(map(key, values)) for label, values in row["entities"].items() if values}
+        {
+            label: sorted(map(key, values))
+            for label, values in row["entities"].items()
+            if values
+        }
         for row in rows
     ]
 
@@ -53,12 +58,18 @@ def benchmark(args):
     with torch.inference_mode():
         expected = {
             name: entities(
-                cpu.batch_extract_entities(rows, keys, batch_size=size, include_spans=True), True
+                cpu.batch_extract_entities(
+                    rows, keys, batch_size=size, include_spans=True
+                ),
+                True,
             )
             for name, rows, keys, size in cases
         }
         reference = entities(cpu.batch_extract_entities(texts, labels, batch_size=8))
-    assert sum(len(values) for row in reference for values in row.values()) == 31
+    entity_count = sum(len(values) for row in reference for values in row.values())
+    assert entity_count > 0
+    if args.expected_entities is not None:
+        assert entity_count == args.expected_entities, entity_count
     assert expected["edited"] != expected["published"]
     del cpu
 
@@ -81,7 +92,9 @@ def benchmark(args):
         assert len(shapes) == 110
         for name, rows, keys, size in cases:
             shapes.clear()
-            result = engine.batch_extract_entities(rows, keys, batch_size=size, include_spans=True)
+            result = engine.batch_extract_entities(
+                rows, keys, batch_size=size, include_spans=True
+            )
             actual = entities(result, True)
             assert actual == expected[name], (name, actual, expected[name])
             assert sum(b for b, n in shapes) == len(rows), (name, shapes)
@@ -93,13 +106,15 @@ def benchmark(args):
                 )
             )
     return dict(
-        model="fastino/gliner2-base-v1",
-        encoder="fused-vulkan" if (args.graphs / "encoder-v1.json").is_file() else "onnx-webgpu",
+        model=args.model,
+        encoder="fused-vulkan"
+        if (args.graphs / "encoder-v1.json").is_file()
+        else "onnx-webgpu",
         target_ms=35,
         first_call_including_load_ms=first_ms,
         warmups=10,
         timed_calls=len(samples),
-        entities_per_call=31,
+        entities_per_call=entity_count,
         mean_ms=statistics.mean(samples),
         median_ms=statistics.median(samples),
         calls_at_or_below_target=sum(ms <= 35 for ms in samples),
@@ -113,6 +128,8 @@ if __name__ == "__main__":
     for name in ("checkpoint", "graphs", "fixture", "output"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--node", default="node")
+    parser.add_argument("--model", default="fastino/gliner2-base-v1")
+    parser.add_argument("--expected-entities", type=int)
     args = parser.parse_args()
     data = benchmark(args)
     args.output.write_text(json.dumps(data, indent=2) + "\n")
