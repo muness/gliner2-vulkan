@@ -1,0 +1,151 @@
+{
+  "device": "Apple M2 Max on Linux, Borealis Vulkan",
+  "shape": [
+    8,
+    36
+  ],
+  "measurement": "GPU timestamp queries around individual dispatches in one warm call. Profiling splits compute passes and perturbs scheduling. End-to-end latency is measured separately with tracing disabled.",
+  "baseline_100_call_mean_ms": 94.45482012998582,
+  "baseline_matches_reference": true,
+  "profiles": {
+    "dynamic_baseline": {
+      "encoder": {
+        "dispatches": 554,
+        "summed_gpu_ms": 53.936,
+        "ms_by_program": {
+          "MatMul": 30.147,
+          "Transpose": 6.685,
+          "Gemm": 5.505,
+          "Tile": 4.129,
+          "Add": 2.032,
+          "Div": 1.245,
+          "SkipLayerNorm": 1.18,
+          "Mul": 0.918,
+          "GatherElements": 0.524,
+          "Where": 0.459,
+          "Softmax": 0.393,
+          "Erf": 0.393,
+          "Cast": 0.262,
+          "Gather": 0.066,
+          "And": 0.0,
+          "Log": 0.0,
+          "Ceil": 0.0,
+          "LayerNorm": 0.0
+        }
+      },
+      "heads": {
+        "dispatches": 156,
+        "summed_gpu_ms": 26.477,
+        "ms_by_program": {
+          "MatMul": 20.644,
+          "Add": 1.442,
+          "Slice": 1.376,
+          "Gemm": 1.114,
+          "Transpose": 0.655,
+          "Relu": 0.524,
+          "LayerNorm": 0.262,
+          "Gather": 0.131,
+          "Pad": 0.131,
+          "Concat": 0.131,
+          "Softmax": 0.066,
+          "Expand": 0.0,
+          "Sigmoid": 0.0,
+          "Mul": 0.0,
+          "Sub": 0.0,
+          "Tanh": 0.0
+        }
+      }
+    },
+    "optimized_dynamic": {
+      "encoder": {
+        "dispatches": 389,
+        "summed_gpu_ms": 35.324,
+        "ms_by_program": {
+          "MatMul": 27.066,
+          "Add": 2.556,
+          "Transpose": 1.114,
+          "GatherElements": 0.852,
+          "LayerNorm": 0.786,
+          "Slice": 0.655,
+          "Where": 0.524,
+          "Softmax": 0.524,
+          "BiasGelu": 0.524,
+          "Split": 0.393,
+          "Div": 0.131,
+          "Gather": 0.066,
+          "And": 0.066,
+          "Cast": 0.066,
+          "Mul": 0.0
+        }
+      },
+      "heads": {
+        "dispatches": 113,
+        "summed_gpu_ms": 10.355,
+        "ms_by_program": {
+          "MatMul": 6.095,
+          "Gemm": 1.114,
+          "Slice": 0.786,
+          "Transpose": 0.524,
+          "Add": 0.459,
+          "main": 0.328,
+          "LayerNorm": 0.328,
+          "Relu": 0.328,
+          "Gather": 0.131,
+          "Sigmoid": 0.131,
+          "Sub": 0.066,
+          "Tanh": 0.066,
+          "Expand": 0.0,
+          "Mul": 0.0,
+          "Concat": 0.0,
+          "Softmax": 0.0
+        }
+      }
+    },
+    "fused_vulkan": {
+      "encoder": {
+        "dispatches": 86,
+        "summed_gpu_ms": 19.071,
+        "ms_by_program": {
+          "dense": 10.879,
+          "dense_gelu": 4.981,
+          "attention": 2.163,
+          "layer_norm": 1.049,
+          "embedding": 0.0,
+          "cast_hidden": 0.0
+        }
+      },
+      "heads": {
+        "dispatches": 113,
+        "summed_gpu_ms": 10.551,
+        "ms_by_program": {
+          "MatMul": 6.226,
+          "Gemm": 1.114,
+          "Add": 0.852,
+          "Slice": 0.524,
+          "Transpose": 0.524,
+          "SpanScoreReduction": 0.328,
+          "LayerNorm": 0.328,
+          "Relu": 0.197,
+          "Gather": 0.131,
+          "Mul": 0.131,
+          "Expand": 0.066,
+          "Sigmoid": 0.066,
+          "Concat": 0.066,
+          "Sub": 0.0,
+          "Tanh": 0.0,
+          "Softmax": 0.0
+        }
+      }
+    }
+  },
+  "same_harness_onnx_control": {
+    "model": "fastino/gliner2-base-v1",
+    "encoder": "onnx-webgpu",
+    "warmups": 10,
+    "timed_calls": 100,
+    "entities_per_call": 31,
+    "mean_ms": 54.07674507993761,
+    "median_ms": 51.666023500274605,
+    "calls_at_or_below_target": 0
+  }
+}

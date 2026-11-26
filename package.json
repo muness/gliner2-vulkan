@@ -1,0 +1,9 @@
+{
+  "dependencies": {
+    "onnxruntime-web": "^1.31.1",
+    "webgpu": "^0.6.2"
+  },
+  "name": "gliner2-vulkan",
+  "version": "0.1.0",
+  "private": true
+}
