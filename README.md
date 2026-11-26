@@ -21,6 +21,7 @@ Eight inputs of 36 tokens each, 100 timed calls after 10 warmups, measured end t
 | --- | --- | ---: | ---: |
 | Base v1 | ONNX encoder on the GPU | 54.08 ms | 51.67 ms |
 | Base v1 | Fused Vulkan encoder (this project) | 36.23 ms | 33.63 ms |
+| Large v1 | ONNX encoder on the GPU | 130.73 ms | 129.31 ms |
 | Large v1 | Fused Vulkan encoder (this project) | 81.95 ms | 80.03 ms |
 
 Every timed call returned the 31 reference entities, and all offset checks matched CPU PyTorch.
@@ -101,4 +102,4 @@ In a separate profiled call, GPU timestamps put the ONNX encoder's matrix multip
 
 ### Large v1
 
-All 100 timed calls returned the same 31 entities as the Large v1 CPU reference, and all six correctness cases matched CPU PyTorch. [v0.2 benchmark results](https://github.com/muness/gliner2-vulkan/releases/tag/v0.2)
+All 100 timed calls returned the same 31 entities as the Large v1 CPU reference, and all six correctness cases matched CPU PyTorch. The ONNX encoder baseline passed the same checks. [v0.2 benchmark results](https://github.com/muness/gliner2-vulkan/releases/tag/v0.2)
